@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petualangan di Negeri Peluang</title>
+<meta name="claude:search" content="Game petualangan 2D untuk belajar peluang matematika. Pemain menjelajahi lima level, dari ruang sampel hingga Raja Probabilitas, menjawab soal pilihan ganda tentang dadu, koin, dan peluang empiris. Mirip kuis edukasi bergaya game RPG kartun.">
+<style>
+:root{--ink:#2b2250;--card:#fffdf6;--bg:#cfeeff;--gold:#ffc400;--coral:#ff6b6b;--grass:#2e9e5b;--plum:#5b3a8c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f4efff;--card:#2a2150;--bg:#14102e;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#f4efff;--card:#2a2150;--bg:#14102e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS",sans-serif;min-height:100vh}
+#app{max-width:760px;margin:0 auto;padding:10px}
+section{display:none}section.on{display:block}
+#hud{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#hud.on{display:flex}
+.pill{background:var(--card);border:3px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700}
+.sp{flex:1}
+.btn{background:var(--gold);color:#2b2250;border:0;border-bottom:5px solid #c28f00;border-radius:16px;padding:12px 22px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;margin:4px}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}
+.btn.alt{background:#fff;border-bottom-color:#b9b2d6}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,.opt:focus-visible,.node:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+.hero-card{text-align:center;padding:18px 10px;border-radius:28px;background:linear-gradient(#8fdcff,#bdf0a8 70%,#4cae5e);border:4px solid var(--ink)}
+h1{font-size:clamp(2rem,8vw,3.4rem);margin:6px 0;line-height:1.05;color:#fff;text-shadow:0 4px 0 var(--plum),0 0 14px var(--plum),3px 3px 0 var(--plum),-3px 3px 0 var(--plum)}
+.big{font-size:4rem}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px;margin:10px 0}
+.box ul{margin:6px 0;padding-left:20px}
+.map{position:relative;height:300px;border-radius:24px;border:4px solid var(--ink);background:linear-gradient(#8fdcff,#c9f5b0 60%,#7ccf6d);overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:4px solid var(--ink);background:#fff;font-size:1.7rem;cursor:pointer;padding:0}
+.node.lock{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.node.done{background:var(--gold)}
+.node.sel{box-shadow:0 0 0 5px var(--coral)}
+.node small{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:.72rem;font-weight:800;background:var(--card);color:var(--ink);padding:1px 7px;border-radius:9px;white-space:nowrap}
+.hero{position:absolute;font-size:2.2rem;transform:translate(-50%,-125%);transition:left .7s,top .7s;pointer-events:none;z-index:3}
+.scene{position:relative;height:190px;border-radius:24px;border:4px solid var(--ink);overflow:hidden;display:flex;align-items:center;justify-content:space-around}
+.dec{position:absolute;font-size:1.8rem;opacity:.85}
+#mon{font-size:4.2rem;z-index:2}
+#vis{z-index:2;font-size:1.8rem;font-weight:800;text-align:center;background:#fffdf6cc;color:#2b2250;border-radius:18px;padding:8px 14px;max-width:62%}
+#vis .rv{font-size:2.4rem}
+.hop{animation:hop .6s}.shk{animation:shk .5s}
+@keyframes hop{40%{transform:translateY(-34px) scale(1.15)}}
+@keyframes shk{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.p{position:absolute;left:50%;top:55%;font-size:1.6rem;z-index:5;pointer-events:none;animation:fly .9s forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.q{font-size:1.15rem;font-weight:700;line-height:1.45;margin:4px 0 12px}
+.opts{display:grid;gap:8px}
+@media(min-width:560px){.opts{grid-template-columns:1fr 1fr}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;color:#2b2250;border:3px solid #2b2250;border-radius:14px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer}
+.opt b{background:var(--plum);color:#fff;border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center}
+.opt.good{background:#b6f0c4;border-color:#1c7a3d}
+.opt.bad{background:#ffc9c9;border-color:#c0392b;opacity:.8}
+.fb{border-radius:14px;padding:10px 12px;margin-top:10px;font-weight:600;line-height:1.5}
+.fb h3{margin:0 0 4px}
+.fb.g{background:#d4f7dc;color:#14532d}.fb.r{background:#ffdede;color:#7f1d1d}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.prog{font-weight:700;margin:8px 2px}
+.stars{font-size:2.6rem}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="hud">
+  <span class="pill" id="h-l"></span><span class="pill" id="h-s"></span><span class="pill" id="h-c"></span><span class="sp"></span>
+  <button class="btn alt" id="mus" title="Musik" style="padding:6px 12px;margin:0">🔊</button>
+  <button class="btn alt" id="quit" style="padding:6px 12px;margin:0">Keluar</button>
+</div>
+
+<section id="s-start" class="on">
+  <div class="hero-card">
+    <div class="big">🧙‍♂️💎</div>
+    <h1>Petualangan di Negeri Peluang</h1>
+    <p style="color:#2b2250;font-weight:700;margin:6px 0 12px">Temukan Kristal Keberuntungan yang hilang!</p>
+    <button class="btn" id="go">Mulai Petualangan</button>
+  </div>
+  <div class="box"><b>Cara bermain</b>
+    <ul><li>Pilih level di peta. Karakter akan berjalan ke sana.</li><li>Jawab soal peluang. Jawaban salah mengurangi nyawa (kamu punya 3).</li><li>Pakai petunjuk jika bingung, harganya 5 poin.</li><li>Kalahkan Raja Probabilitas di level 5.</li></ul>
+    <b>Rumus utama:</b> P(A) = n(A) / n(S)
+  </div>
+</section>
+
+<section id="s-map">
+  <div class="map" id="map"></div>
+  <div class="box" id="mapinfo" style="text-align:center"></div>
+  <div style="text-align:center"><button class="btn" id="play">Mulai Level</button></div>
+  <p style="text-align:center;font-size:.85rem">Tips: tekan panah kiri/kanan lalu Enter di keyboard.</p>
+</section>
+
+<section id="s-play">
+  <div class="scene" id="scene"></div>
+  <div class="prog" id="pg"></div>
+  <div class="box" id="card"></div>
+</section>
+
+<section id="s-end">
+  <div class="hero-card" id="endbox"></div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const L=[
+{n:'Hutan Ruang Sampel',s:'Hutan',ic:'🌲',bg:'linear-gradient(#bdf0a8,#4cae5e)',dec:'🌳🍄🌲🌿',mon:'🍄',mode:'retry',vis:'balls',
+ intro:'Peti ajaib terbuka! Isinya 6 bola berwarna. Satu bola akan diambil tanpa melihat.',
+ qs:[
+ {q:'Satu bola diambil dari peti. Manakah ruang sampel S yang benar?',o:['S = {merah, biru, hijau}','S = {merah, biru, hijau, kuning, ungu, oranye}','S = {merah}','S = {6}'],a:1,h:'Ruang sampel adalah himpunan semua hasil yang mungkin. Ada berapa warna bola?',e:'Semua hasil yang mungkin adalah 6 warna bola, jadi S = {merah, biru, hijau, kuning, ungu, oranye}.'},
+ {q:'Berapa banyak titik sampel pada pengambilan satu bola tersebut?',o:['3','5','6','12'],a:2,h:'Titik sampel adalah anggota ruang sampel. Hitung semua bolanya.',e:'Setiap bola adalah satu titik sampel, jadi n(S) = 6.'},
+ {q:'Berapa peluang terambil bola kuning?',o:['1/2','1/3','1/5','1/6'],a:3,h:'Hanya ada 1 bola kuning dari 6 bola.',e:'A = {kuning}, n(A) = 1 dan n(S) = 6. P(A) = n(A)/n(S) = 1/6.'}]},
+{n:'Gua Dadu Ajaib',s:'Gua',ic:'💎',bg:'linear-gradient(#3a2a6b,#7b5fc7)',dec:'💎🦇💎🔮',mon:'🦇',mode:'retry',vis:'dice',
+ intro:'Lempar dadu ajaib, lalu jawab pertanyaan penjaga gua untuk memperoleh kunci.',
+ qs:[
+ {q:'Sebuah dadu dilempar satu kali. Berapa peluang muncul angka genap?',o:['1/6','1/3','1/2','2/3'],a:2,h:'Angka genap pada dadu: 2, 4, 6.',e:'S = {1,2,3,4,5,6}, n(S) = 6. A = {2,4,6}, n(A) = 3. P(A) = 3/6 = 1/2.'},
+ {q:'Berapa peluang muncul angka lebih dari 4?',o:['1/6','1/3','1/2','2/3'],a:1,h:'Angka yang lebih dari 4 adalah 5 dan 6.',e:'A = {5,6}, n(A) = 2 dan n(S) = 6. P(A) = 2/6 = 1/3.'},
+ {q:'Berapa peluang muncul mata dadu bilangan prima?',o:['1/2','1/3','2/3','1/6'],a:0,h:'Bilangan prima pada dadu: 2, 3, 5 (angka 1 bukan prima).',e:'A = {2,3,5}, n(A) = 3 dan n(S) = 6. P(A) = 3/6 = 1/2.'}]},
+{n:'Sungai Koin Keberuntungan',s:'Sungai',ic:'🪙',bg:'linear-gradient(#9be7ff,#2b8fd6)',dec:'🪙🐟🪙🌊',mon:'🐸',mode:'retry',vis:'coin',
+ intro:'Koin-koin di sungai berkilau! Lempar koin dan hitung peluangnya untuk menyeberang.',
+ qs:[
+ {q:'Satu koin dilempar sekali. Berapa peluang muncul sisi Gambar?',o:['1/4','1/2','1','0'],a:1,h:'Koin punya dua sisi yang sama mungkin: Gambar dan Angka.',e:'S = {G, A}, n(S) = 2. A = {G}, n(A) = 1. P(A) = 1/2.'},
+ {q:'Dua koin dilempar bersamaan. Berapa banyak anggota ruang sampelnya?',o:['2','3','4','6'],a:2,h:'Tulis pasangan: GG, GA, AG, ...',e:'S = {GG, GA, AG, AA}, jadi n(S) = 4.'},
+ {q:'Dua koin dilempar bersamaan. Berapa peluang muncul tepat satu Gambar?',o:['1/2','1/4','3/4','1/3'],a:0,h:'Hasil dengan tepat satu Gambar: GA dan AG.',e:'A = {GA, AG}, n(A) = 2 dan n(S) = 4. P(A) = 2/4 = 1/2.'},
+ {q:'Peluang empiris: koin dilempar 20 kali dan Gambar muncul 12 kali. Berapa peluang empiris munculnya Gambar?',o:['1/2','2/5','3/5','12'],a:2,h:'Peluang empiris = banyak kejadian muncul dibagi banyak percobaan.',e:'Peluang empiris = 12/20 = 3/5. Peluang teoretisnya 1/2, dan hasil percobaan bisa sedikit berbeda.'}]},
+{n:'Kastil Peluang',s:'Kastil',ic:'🏰',bg:'linear-gradient(#b9a6d9,#5a4a7a)',dec:'🏰🦉🕯️🗝️',mon:'👻',mode:'count',vis:'',
+ intro:'Ada 5 soal. Jawab benar minimal 4 untuk membuka pintu kastil. Salah di sini tidak mengurangi nyawa, tetapi gagal membuat nyawamu berkurang satu.',
+ qs:[
+ {q:'Kantong berisi 5 bola merah, 3 biru, dan 2 hijau. Satu bola diambil acak. Peluang terambil bola biru?',o:['1/3','3/10','3/7','1/2'],a:1,h:'Total bola = 5 + 3 + 2.',e:'n(S) = 10, n(A) = 3. P(A) = 3/10.'},
+ {q:'Dua dadu dilempar bersamaan. Peluang jumlah mata dadu 7?',o:['1/6','1/12','7/36','1/9'],a:0,h:'Pasangan berjumlah 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).',e:'n(S) = 6 x 6 = 36, n(A) = 6. P(A) = 6/36 = 1/6.'},
+ {q:'Sebuah kartu diambil dari 52 kartu bridge. Peluang terambil kartu As?',o:['1/52','1/26','1/13','4/13'],a:2,h:'Ada 4 kartu As dalam satu set.',e:'n(S) = 52, n(A) = 4. P(A) = 4/52 = 1/13.'},
+ {q:'Dari 50 percobaan, kejadian A muncul 15 kali. Berapa peluang empiris kejadian A?',o:['1/3','3/5','3/10','1/5'],a:2,h:'Bagi 15 dengan 50, lalu sederhanakan.',e:'Peluang empiris = 15/50 = 3/10.'},
+ {q:'Dari 30 siswa, 12 siswa suka basket. Satu siswa dipilih acak. Peluang yang terpilih suka basket?',o:['3/5','2/5','1/2','2/3'],a:1,h:'Bagi 12 dengan 30.',e:'n(S) = 30, n(A) = 12. P(A) = 12/30 = 2/5.'}]},
+{n:'Raja Probabilitas',s:'Raja',ic:'👑',bg:'linear-gradient(#3b1d4a,#ff6b6b)',dec:'🔥👑🔥⚡',mon:'🐲',mode:'boss',vis:'boss',
+ intro:'Raja Probabilitas menantangmu! Jawab ketiga soal dengan benar. Satu kesalahan membuatmu kehilangan nyawa dan duel diulang.',
+ qs:[
+ {q:'Peluang hujan besok 0,35. Berapa peluang besok tidak hujan?',o:['0,35','0,65','1,35','0,5'],a:1,h:'Peluang komplemen: P(A\u2019) = 1 \u2212 P(A).',e:'P(tidak hujan) = 1 \u2212 0,35 = 0,65. Ingat, jumlah peluang kejadian dan komplemennya selalu 1.'},
+ {q:'Tiga koin dilempar bersamaan. Peluang muncul tepat 2 Gambar?',o:['1/8','1/4','3/8','1/2'],a:2,h:'n(S) = 2 x 2 x 2. Hasil yang diharapkan: GGA, GAG, AGG.',e:'n(S) = 8, n(A) = 3. P(A) = 3/8.'},
+ {q:'Dadu dilempar 60 kali. Berapa frekuensi harapan muncul angka 6?',o:['6','10','12','60'],a:1,h:'Frekuensi harapan = P(A) x banyak percobaan.',e:'P(angka 6) = 1/6, jadi frekuensi harapan = 1/6 x 60 = 10 kali.'}]}
+];
+const POS=[[10,72],[30,30],[50,70],[70,28],[88,62]];
+let S,cur,ac,mt,musicOn=true,step=0;
+
+function reset(){S={lives:3,score:0,coins:0,unlocked:0,lv:0,sel:0,qi:0,ok:0,hint:false,lock:false}}
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));$('hud').classList.toggle('on',id!='s-start');scrollTo(0,0)}
+function upd(){$('h-l').textContent='❤️'.repeat(Math.max(S.lives,0))||'💔';$('h-s').textContent='⭐ '+S.score;$('h-c').textContent='🪙 '+S.coins}
+
+/* audio */
+function tone(f,d,t,v){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function music(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return}
+ if(mt)return;const m=[523,587,659,784,659,587,523,392,440,523,587,659,587,523,440,392];
+ mt=setInterval(()=>{if(musicOn){const f=m[step++%16];tone(f,.24,'triangle',.05);if(step%4==1)tone(f/2,.5,'sine',.05)}},260)}
+function sfx(ok){if(ok){tone(660,.15,'square',.05);setTimeout(()=>tone(880,.25,'square',.05),130)}else tone(180,.35,'sawtooth',.06)}
+$('mus').onclick=()=>{musicOn=!musicOn;$('mus').textContent=musicOn?'🔊':'🔇'};
+
+/* peta */
+function renderMap(){
+ const m=$('map');
+ m.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+POS.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" style="stroke-width:5px"/></svg>';
+ L.forEach((l,i)=>{const b=document.createElement('button');b.className='node'+(i>S.unlocked?' lock':'')+(i<S.unlocked?' done':'')+(i==S.sel?' sel':'');
+  b.style.left=POS[i][0]+'%';b.style.top=POS[i][1]+'%';b.innerHTML=(i>S.unlocked?'🔒':l.ic)+'<small>'+(i+1)+' '+l.s+'</small>';
+  b.setAttribute('aria-label','Level '+(i+1)+' '+l.n);
+  b.onclick=()=>{if(i<=S.unlocked){pick(i);setTimeout(()=>startLevel(i),700)}};m.appendChild(b)});
+ const h=document.createElement('div');h.className='hero';h.id='hero';h.textContent='🧙‍♂️';m.appendChild(h);pick(S.sel,true);
+}
+function pick(i,now){S.sel=i;const h=$('hero');if(now)h.style.transition='none';h.style.left=POS[i][0]+'%';h.style.top=POS[i][1]+'%';if(now)setTimeout(()=>h.style.transition='',50);
+ document.querySelectorAll('.node').forEach((n,k)=>n.classList.toggle('sel',k==i));
+ $('mapinfo').innerHTML='<b>Level '+(i+1)+': '+L[i].n+'</b><br>'+L[i].intro}
+function toMap(){S.sel=Math.min(S.unlocked,4);show('s-map');upd();renderMap()}
+$('play').onclick=()=>startLevel(S.sel);
+addEventListener('keydown',e=>{if(!$('s-map').classList.contains('on'))return;
+ if(e.key=='ArrowRight'&&S.sel<S.unlocked)pick(S.sel+1);if(e.key=='ArrowLeft'&&S.sel>0)pick(S.sel-1);if(e.key=='Enter'&&document.activeElement.tagName!='BUTTON')startLevel(S.sel)});
+
+/* level */
+function startLevel(i){S.lv=i;S.qi=0;S.ok=0;const l=L[i];show('s-play');
+ const sc=$('scene');sc.style.background=l.bg;
+ sc.innerHTML=[...l.dec.match(/\p{Extended_Pictographic}\uFE0F?/gu)].map((d,k)=>'<span class="dec" style="left:'+(6+k*26)+'%;top:'+(k%2?62:8)+'%">'+d+'</span>').join('')+'<span id="mon">'+l.mon+'</span><div id="vis"></div>';
+ $('vis').innerHTML=l.vis=='balls'?'Isi peti:<br>🔴🔵🟢🟡🟣🟠':l.vis=='boss'?'Raja Probabilitas<br><span id="bhp">❤️❤️❤️</span>':l.vis?'':l.n;
+ if(l.vis=='dice'||l.vis=='coin'){$('vis').style.display='block'}
+ $('card').innerHTML='<p class="q">'+l.intro+'</p><div style="text-align:center"><button class="btn" id="st">Mulai Tantangan</button></div>';
+ $('pg').textContent='Level '+(i+1)+': '+l.n;$('st').onclick=ask;upd()}
+function ask(){const l=L[S.lv];cur=l.qs[S.qi];S.lock=false;S.hint=false;
+ $('pg').textContent='Level '+(S.lv+1)+', soal '+(S.qi+1)+' dari '+l.qs.length+(l.mode=='count'?'. Benar '+S.ok+', butuh 4.':'');
+ if(l.vis=='dice'||l.vis=='coin'){$('vis').innerHTML='<span class="rv" id="rv">'+(l.vis=='dice'?'🎲':'🪙')+'</span>';
+  $('card').innerHTML='<div style="text-align:center"><button class="btn" id="rl">'+(l.vis=='dice'?'🎲 Lempar dadu!':'🪙 Lempar koin!')+'</button></div>';$('rl').onclick=roll}
+ else card()}
+function roll(){const d=L[S.lv].vis=='dice',el=$('rv');$('rl').disabled=true;let n=0;
+ const iv=setInterval(()=>{el.textContent=d?'🎲 '+(1+Math.random()*6|0):'🪙 '+(Math.random()<.5?'Gambar':'Angka');tone(300+n*40,.06,'square',.03);
+  if(++n>9){clearInterval(iv);el.classList.add('hop');card()}},70)}
+function card(){const q=cur;
+ $('card').innerHTML='<p class="q">'+q.q+'</p><div class="opts">'+q.o.map((t,i)=>'<button class="opt" data-i="'+i+'"><b>'+'ABCD'[i]+'</b>'+t+'</button>').join('')+'</div>'+
+ '<div class="row"><button class="btn alt" id="hb">💡 Petunjuk (\u22125 poin)</button></div><div id="fb"></div><div class="row" id="nx"></div>';
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+ $('hb').onclick=()=>{if(S.hint)return;S.hint=true;S.score=Math.max(0,S.score-5);upd();fb('Petunjuk',q.h,'')}}
+function fb(t,b,c){$('fb').innerHTML='<div class="fb '+c+'"><h3>'+t+'</h3>'+b+'</div>'}
+function formula(){return '<br><i>Rumus: P(A) = n(A) / n(S)</i><br>'}
+function answer(i){if(S.lock)return;const q=cur,l=L[S.lv],bs=document.querySelectorAll('.opt');
+ if(i==q.a){S.lock=true;bs[i].classList.add('good');S.score+=S.hint?5:10;S.coins++;S.ok++;upd();sfx(1);burst();$('mon').classList.remove('hop');void $('mon').offsetWidth;$('mon').classList.add('hop');
+  if(l.vis=='boss')$('bhp').textContent='❤️'.repeat(3-S.ok)||'💥';
+  fb('Benar!','Jawaban: '+'ABCD'[q.a]+'. '+q.e+formula(),'g');nextBtn(false)}
+ else{bs[i].classList.add('bad');bs[i].disabled=true;sfx(0);shake();
+  if(l.mode=='count'){S.lock=true;bs[q.a].classList.add('good');fb('Coba Lagi!','Jawaban yang benar: '+'ABCD'[q.a]+'. '+q.e+formula(),'r');nextBtn(false)}
+  else{S.lives--;upd();if(S.lives<=0)return end(false);
+   if(l.mode=='retry')fb('Coba Lagi!','Nyawa berkurang satu. Petunjuk: '+q.h,'r');
+   else{S.lock=true;bs[q.a].classList.add('good');fb('Coba Lagi!','Raja menyerang! Jawaban benar: '+'ABCD'[q.a]+'. '+q.e,'r');nextBtn(true)}}}}
+function nextBtn(redo){const l=L[S.lv],last=S.qi+1>=l.qs.length;
+ $('nx').innerHTML='<button class="btn" id="nb">'+(redo?'Ulangi Duel':last?'Selesai':'Lanjut')+'</button>';
+ $('nb').onclick=()=>{if(redo){S.qi=0;S.ok=0;$('bhp').textContent='❤️❤️❤️';ask()}else if(last)finish();else{S.qi++;ask()}};$('nb').focus()}
+function finish(){const l=L[S.lv];
+ if(l.mode=='count'&&S.ok<4){S.lives--;upd();if(S.lives<=0)return end(false);
+  return panel('🚪 Pintu masih terkunci','Kamu menjawab benar '+S.ok+' dari 5. Butuh minimal 4. Nyawa berkurang satu. Coba lagi!',[['Ulangi Level',()=>startLevel(S.lv)]])}
+ S.score+=50;S.coins+=5;S.unlocked=Math.max(S.unlocked,S.lv+1);upd();
+ if(S.lv==4)return end(true);
+ panel('🎉 Level selesai!','Bonus +50 poin dan +5 koin. Gerbang menuju '+L[S.lv+1].n+' terbuka!',[['Kembali ke Peta',toMap]])}
+function panel(t,b,btns){$('card').innerHTML='<h2 style="margin:0 0 6px">'+t+'</h2><p>'+b+'</p><div class="row" id="pb"></div>';
+ btns.forEach(x=>{const e=document.createElement('button');e.className='btn';e.textContent=x[0];e.onclick=x[1];$('pb').appendChild(e)})}
+function burst(){const sc=$('scene');for(let i=0;i<14;i++){const p=document.createElement('span');p.className='p';p.textContent=['⭐','✨','🪙'][i%3];
+ p.style.setProperty('--x',(Math.random()*240-120)+'px');p.style.setProperty('--y',(-40-Math.random()*120)+'px');sc.appendChild(p);setTimeout(()=>p.remove(),950)}}
+function shake(){const m=$('mon');m.classList.remove('shk');void m.offsetWidth;m.classList.add('shk')}
+
+/* akhir */
+function end(win){show('s-end');upd();const stars=Math.max(1,S.lives);
+ $('endbox').innerHTML=win?
+ '<div class="big">👑💎</div><h1>Kristal Ditemukan!</h1><div class="stars">'+'⭐'.repeat(stars)+'</div><p style="color:#2b2250;font-weight:700">Raja Probabilitas kalah. Skor akhir '+S.score+', koin '+S.coins+', nyawa tersisa '+S.lives+'.</p><button class="btn" id="e1">Main Lagi</button><button class="btn alt" id="e2">Keluar</button>':
+ '<div class="big">😵</div><h1>Nyawa Habis</h1><p style="color:#2b2250;font-weight:700">Skor kamu '+S.score+'. Pelajari pembahasannya, lalu coba lagi dengan 3 nyawa baru.</p><button class="btn" id="e1">Ulangi Level</button><button class="btn alt" id="e2">Keluar</button>';
+ $('e1').onclick=()=>{if(win){reset();toMap()}else{S.lives=3;upd();startLevel(S.lv)}};$('e2').onclick=home;
+ if(win){sfx(1);setTimeout(()=>sfx(1),300)}}
+function home(){show('s-start')}
+$('quit').onclick=home;
+$('go').onclick=()=>{music();reset();toMap()};
+reset();
+</script>
+</body>
+</html>
